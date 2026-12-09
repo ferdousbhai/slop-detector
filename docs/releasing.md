@@ -24,15 +24,15 @@ Chrome packaging script refuses a dirty tree and archives the committed
 Create and push an annotated tag matching the manifest version:
 
 ```bash
-git tag -a v1.1.1 -m "Slop Detector v1.1.1"
-git push origin v1.1.1
+git tag -a vX.Y.Z -m "Slop Detector vX.Y.Z"
+git push origin vX.Y.Z
 ```
 
 `.github/workflows/release.yml` checks the tag, runs the suite, and creates:
 
 ```text
-slop-detector-chrome-store-v1.1.1.zip
-slop-detector-chrome-store-v1.1.1.zip.sha256
+slop-detector-chrome-store-vX.Y.Z.zip
+slop-detector-chrome-store-vX.Y.Z.zip.sha256
 ```
 
 The workflow retains both files as a workflow artifact and attaches them to a
@@ -53,7 +53,7 @@ Never mark findings by hand in the source page.
 
 ## Publish Chrome
 
-Upload `slop-detector-chrome-store-v1.1.1.zip` from the GitHub Release to the
+Upload `slop-detector-chrome-store-vX.Y.Z.zip` from the GitHub Release to the
 existing Chrome Web Store item, `ifigliidkcoojgohcbmmaonifoppnmoh`. The ZIP
 already has `manifest.json` at its root.
 Complete the listing and privacy review, then submit the update.
