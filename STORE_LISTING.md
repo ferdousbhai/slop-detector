@@ -2,15 +2,7 @@
 
 ## Upload package
 
-Upload `dist/slop-detector-chrome-store-v1.3.0.zip`. It contains the committed
-`extension/` tree with `manifest.json` at the ZIP root. Build it from a clean
-working tree:
-
-```bash
-npm run package:chrome
-```
-
-See [`docs/releasing.md`](docs/releasing.md) for versioning and release steps.
+Upload the ZIP attached to the GitHub Release; see [`docs/releasing.md`](docs/releasing.md).
 
 ## Listing
 
