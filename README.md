@@ -98,6 +98,7 @@ scripts/              Chrome packaging and release verification
 .github/workflows/    CI and Chrome release preparation
 docs/                 architecture, rule, and release documentation
 fixtures/human/       public-domain prose that must stay free of errors
+store-assets/         Chrome Web Store images and the HTML pages they are captured from
 ```
 
 The npm project is private and exists only to install development dependencies
