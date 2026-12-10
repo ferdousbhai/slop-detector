@@ -40,24 +40,24 @@ Open source: https://github.com/ferdousbhai/slop-detector
 - **Single purpose**: Lints visible page text for AI-writing patterns and
   underlines findings locally.
 - **Permission justifications**:
-  - `contextMenus` — adds the right-click "Check selection for slop" item.
-  - `storage` — persists the auto-scan on/off toggle (synced to the user's
+  - `contextMenus`: adds the right-click "Check selection for slop" item.
+  - `storage`: persists the auto-scan on/off toggle (synced to the user's
     Chrome profile) and briefly holds a context-menu selection in memory until
     the popup retrieves it.
-  - Content script on `<all_urls>` — auto-scan must run on every site the
+  - Content script on `<all_urls>`: auto-scan must run on every site the
     user browses; the extension is a passive reader of visible text only.
-- **Remote code**: none. No data collection, no analytics, no network requests.
+- **Remote code**: none. All code ships inside the package, with no network
+  requests or analytics.
 - **Data usage disclosure**: does not collect or transmit any user data.
 
 ## Store assets
 
-- `store-assets/icon-128.png` — 128×128 Store listing icon.
-- `store-assets/screenshot-popup-certified-slop.png` — 1280×800 screenshot.
-- `store-assets/screenshot-page-underlines.png` — 1280×800 screenshot.
-- `store-assets/promo-small-440x280.png` — small promo tile.
-- `store-assets/promo-marquee-1400x560.png` — marquee promo.
+- `store-assets/icon-128.png`: 128×128 Store listing icon.
+- `store-assets/screenshot-popup-certified-slop.png`: 1280×800 screenshot.
+- `store-assets/screenshot-page-underlines.png`: 1280×800 screenshot.
+- `store-assets/promo-small-440x280.png`: small promo tile.
+- `store-assets/promo-marquee-1400x560.png`: marquee promo.
 
 ## Review expectations
 
 `<all_urls>` content scripts trigger deeper review; expect a few days.
-Justification text above maps each permission to user-visible behavior.

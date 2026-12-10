@@ -62,10 +62,6 @@ Chrome requires an uploaded manifest version to be higher than the current
 store version. Review is asynchronous, so the public GitHub Release can precede
 the Web Store update.
 
-The Chrome Web Store API can automate updates after the item and OAuth publisher
-credentials exist. This repository currently keeps upload and submission
-manual.
-
 ## Recovery
 
 - If the tag workflow fails, fix the source, bump to a new version, and create a
