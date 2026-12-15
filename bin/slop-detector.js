@@ -5,6 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const packageJson = require("../package.json");
 const {
+  MAX_INPUT_BYTES,
   collectFiles,
   lintFileResult,
   lintText,
@@ -41,8 +42,13 @@ function fail(message, code = 2) {
   process.exit(code);
 }
 
-function readStdin() {
-  const limit = 1024 * 1024;
+function formatByteLimit(bytes) {
+  const megabytes = bytes / (1024 * 1024);
+  if (Number.isInteger(megabytes)) return `${megabytes} MB`;
+  return `${bytes} bytes`;
+}
+
+function readStdin(limit = MAX_INPUT_BYTES) {
   const chunks = [];
   let total = 0;
   while (true) {
@@ -50,7 +56,7 @@ function readStdin() {
     const bytesRead = fs.readSync(0, buffer, 0, buffer.length, null);
     if (bytesRead === 0) break;
     total += bytesRead;
-    if (total > limit) fail("stdin exceeds the 1 MB limit");
+    if (total > limit) fail(`stdin exceeds the ${formatByteLimit(limit)} limit`);
     chunks.push(buffer.subarray(0, bytesRead));
   }
   return Buffer.concat(chunks, total).toString("utf8");

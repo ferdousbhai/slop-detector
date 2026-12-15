@@ -7,6 +7,7 @@ const os = require("node:os");
 const path = require("node:path");
 const { spawnSync } = require("node:child_process");
 const {
+  MAX_INPUT_BYTES,
   collectFiles,
   lintFileResult,
   lintText,
@@ -260,8 +261,11 @@ test("Markdown fences open and close only on real fence lines", () => {
 test("adversarial input inside the size bound finishes quickly", () => {
   const cases = [
     ["a.md", "](".repeat(150000)],
+    ["a.md", `${"](".repeat(150000)})`],
+    ["a.md", `${"](".repeat(150000)} )`],
     ["a.html", "<".repeat(150000)],
     ["a.html", '<a title="'.repeat(30000)],
+    ["a.html", `<a data-x='${'title="'.repeat(10000)}'>`],
     ["a.html", "<code>".repeat(50000)],
     ["a.html", `<table>\n${"<tr><td>Row value here</td><td>Another cell of text</td></tr>\n".repeat(15000)}</table>\n`],
     ["a.js", '"\\'.repeat(90000)],
@@ -418,12 +422,116 @@ test("agent mode passes clean output without requesting a model revision", () =>
 });
 
 test("agent mode rejects unbounded stdin before linting", () => {
-  const result = spawnSync(process.execPath, [cli, "agent", "--format=json"], {
-    input: "a".repeat(1024 * 1024 + 1),
+  const atLimit = spawnSync(process.execPath, [cli, "agent", "--format=json"], {
+    input: "a".repeat(MAX_INPUT_BYTES),
     encoding: "utf8",
   });
-  assert.equal(result.status, 2);
-  assert.match(result.stderr, /1 MB limit/);
+  assert.equal(atLimit.status, 0, atLimit.stderr);
+
+  const overLimit = spawnSync(process.execPath, [cli, "agent", "--format=json"], {
+    input: "a".repeat(MAX_INPUT_BYTES + 1),
+    encoding: "utf8",
+  });
+  assert.equal(overLimit.status, 2);
+  assert.match(overLimit.stderr, /1 MB limit/);
+});
+
+test("lintFileResult shares MAX_INPUT_BYTES with agent stdin", () => {
+  const directory = tempDir();
+  const atLimit = path.join(directory, "at-limit.txt");
+  const overLimit = path.join(directory, "over-limit.txt");
+  const base = "Plain words ";
+  fs.writeFileSync(atLimit, `${base}${"a".repeat(MAX_INPUT_BYTES - base.length)}`);
+  fs.writeFileSync(overLimit, `${base}${"a".repeat(MAX_INPUT_BYTES - base.length + 1)}`);
+
+  assert.equal(lintFileResult(atLimit).checked, true);
+  assert.equal(lintFileResult(overLimit).checked, false);
+});
+
+test("HTML and SVG tags with attributes longer than 1,000 characters stay parsed", () => {
+  const longPath = `M0 0 ${"L10 20 ".repeat(200)}delve robust seamless`;
+  assert.ok(longPath.length > 1000);
+  const svg = `<svg><path d="${longPath}" aria-label="Great question about paths"/><text>Plain label here</text></svg>`;
+  const svgDiagnostics = lintText(svg, { filename: "icon.svg", segments: segmentsForFile("icon.svg", svg) });
+  assert.deepStrictEqual(
+    svgDiagnostics.map((d) => [d.ruleId, d.text, d.column]),
+    [["chatbot-phrase", "Great question", svg.indexOf("Great question") + 1]],
+  );
+
+  const longBlob = "x".repeat(1500);
+  const html = [
+    `<h2 data-blob="${longBlob}">Why this matters</h2>`,
+    `<p><a href='data:text/plain;${longBlob}'>feel free</a> to ask.</p>`,
+    `<div data-note='title="Great question about notes"'>Plain text here.</div>`,
+    `<p>If x < 5, don't worry: Great question here.</p>`,
+  ].join("\n");
+  const htmlDiagnostics = lintText(html, { filename: "page.html", segments: segmentsForFile("page.html", html) });
+  assert.deepStrictEqual(
+    htmlDiagnostics.map((d) => [d.ruleId, d.text, d.line]),
+    [
+      ["coy-header", "Why this matters", 1],
+      ["chatbot-phrase", "feel free</a> to", 2],
+      ["chatbot-phrase", "Great question", 4],
+    ],
+  );
+
+  const afterUnclosed = `<a title="unclosed\n<p>Great question! Real copy.</p>`;
+  const unclosedDiagnostics = lintText(afterUnclosed, {
+    filename: "broken.html",
+    segments: segmentsForFile("broken.html", afterUnclosed),
+  });
+  assert.ok(unclosedDiagnostics.some((d) => d.ruleId === "chatbot-phrase" && d.line === 2));
+});
+
+test("Markdown link targets longer than 500 characters are masked without shifting offsets", () => {
+  const longData = `data:text/plain;charset=utf-8,${"a".repeat(600)}-delve-robust-seamless`;
+  const longMailto = `mailto:${"b".repeat(600)}@example.com?subject=delve-robust`;
+  assert.ok(longData.length > 500 && longMailto.length > 500);
+  const text = `See [the file](${longData}) and [the mail](${longMailto}) to delve deeper.\n`;
+  const found = lintText(text, { filename: "doc.md", segments: segmentsForFile("doc.md", text) });
+  assert.deepStrictEqual(found.map((d) => [d.text, d.column]), [["delve", text.lastIndexOf("delve") + 1]]);
+});
+
+test("segment-wide findings return full untruncated text", () => {
+  const paragraph = [
+    "The service builds the index on every startup cycle cleanly.",
+    "The worker reads each batch from disk in strict order.",
+    "The router sends every query to the nearest live node.",
+    "The cache stores recent answers in memory for quick lookup.",
+    "The logger writes one short line for every finished task.",
+  ].join(" ");
+  assert.ok(paragraph.length > 160);
+
+  const diagnostics = lintText(paragraph, { filename: "draft.md" });
+  const uniform = diagnostics.find((item) => item.ruleId === "uniform-sentences");
+  assert.ok(uniform, "expected uniform-sentences finding");
+  assert.equal(uniform.text, paragraph);
+
+  const cliResult = spawnSync(process.execPath, [cli, "agent", "--format=json"], {
+    input: paragraph,
+    encoding: "utf8",
+  });
+  assert.equal(cliResult.status, 0, cliResult.stderr);
+  const jsonUniform = JSON.parse(cliResult.stdout).diagnostics.find((item) => item.ruleId === "uniform-sentences");
+  assert.equal(jsonUniform.text, paragraph);
+});
+
+test("git file collection scopes to subdirectories and surfaces git errors", () => {
+  const directory = tempDir();
+  fs.mkdirSync(path.join(directory, "packages", "[special]*app"), { recursive: true });
+  fs.mkdirSync(path.join(directory, "other"), { recursive: true });
+  spawnSync("git", ["init", "-q", directory]);
+  fs.writeFileSync(path.join(directory, ".gitignore"), "ignored.md\n");
+  fs.writeFileSync(path.join(directory, "other", "outside.md"), "Outside subdirectory.\n");
+  fs.writeFileSync(path.join(directory, "packages", "[special]*app", "keep.md"), "Inside subdirectory.\n");
+  fs.writeFileSync(path.join(directory, "packages", "[special]*app", "ignored.md"), "Ignored file.\n");
+
+  const scoped = collectFiles([path.join(directory, "packages", "[special]*app")])
+    .map((file) => path.relative(directory, file).split(path.sep).join("/"));
+  assert.deepEqual(scoped, ["packages/[special]*app/keep.md"]);
+
+  fs.writeFileSync(path.join(directory, ".git", "index"), "corrupted-index");
+  assert.throws(() => collectFiles([directory]), /index|corrupt|bad signature|git ls-files/i);
 });
 
 test("agent mode ignores slop examples inside fenced code", () => {
