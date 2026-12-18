@@ -152,6 +152,7 @@
     { id: "chatbot-phrase", p: /\bplease don'?t hesitate to\b/i, why: "Support-bot phrasing." },
     { id: "chatbot-phrase", p: /\b(?:hope (?:this|that) helps|let me know if (?:you need|there'?s) anything else|happy to (?:help|assist|clarify) (?:further|more|with anything else))\b[!.]*/i, why: "Assistant-style closing offer." },
     { id: "chatbot-phrase", p: /\bfound the smoking gun\b/i, why: "Agent-speak." },
+    { id: "chatbot-phrase", p: /\b(?:never|no) (?:a )?silent fallbacks?\b/i, why: "Agent-speak." },
 
     { id: "puffery", p: /\b(?:marks?|marking) a pivotal moment\b/i, why: "Importance puffery — state what happened." },
     { id: "puffery", p: /\b(?:stands? as|is) a testament to\b/i, why: "Importance puffery." },
@@ -243,6 +244,7 @@
     { id: "strawman-knockdown", p: /\bcontrary to (?:popular|common) (?:belief|wisdom|opinion)\b/i, why: "Unnamed opponents." },
     { id: "strawman-knockdown", p: /\b(?:the )?conventional wisdom (?:says|holds|is)\b/i, why: "Unnamed opponents." },
     { id: "strawman-knockdown", p: /\bthat'?s not quite right\b/i, why: "Self-correcting opener \u2014 the error was supplied." },
+    { id: "strawman-knockdown", p: /\benforced in code rather than (?:polite |prompt |hoping|trusting|good intentions|asking nicely)/i, why: "Strawman contrast \u2014 state what the code enforces." },
 
     { id: "dressed-metaphor", p: /\b(?:wearing|wears|wore|dressed in) (?:the|a|an|its|their) (?:costume|clothes|clothing|mask|disguise|skin) of\b/i, why: "Costume metaphor \u2014 name the mechanism." },
     { id: "dressed-metaphor", p: /\bin a trench ?coat\b/i, why: "Costume metaphor \u2014 name the mechanism." },

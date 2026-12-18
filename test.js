@@ -348,6 +348,15 @@ test("no finding ends partway through a word", () => {
   }
 });
 
+test("agent guard-rail slogans flagged", () => {
+  const a = analyze("Every failure returns a clear error, never a silent fallback.");
+  assert.ok(a.findings.some((f) => f.ruleId === "chatbot-phrase"));
+  const b = analyze("Access limits are enforced in code rather than polite prompt instructions.");
+  assert.ok(b.findings.some((f) => f.ruleId === "strawman-knockdown"));
+  const clean = analyze("The parser rejects invalid timestamps and exits with code 1.");
+  assert.strictEqual(clean.findings.length, 0);
+});
+
 test("the store description states the engine's rule count", () => {
   const listing = fs.readFileSync(path.join(__dirname, "STORE_LISTING.md"), "utf8");
   const description = listing.match(/<!-- description:start -->\n([\s\S]*?)\n<!-- description:end -->/)?.[1];
