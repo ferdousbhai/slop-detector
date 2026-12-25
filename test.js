@@ -185,7 +185,7 @@ test("every rule has one severity and an instruction, and docs/rules.md lists it
   for (const [id, rule] of Object.entries(rules)) {
     assert.match(rule.severity, /^(?:major|minor)$/, id);
     assert.ok(rule.instruction.length > 0, id);
-    const level = rule.severity === "major" ? "error" : "warning";
+    const level = rule.defaultLevel ?? (rule.severity === "major" ? "error" : "warning");
     assert.ok(table.includes(`| \`${id}\` | ${level} |`), `docs/rules.md is missing or mislabels ${id}`);
   }
 });
@@ -355,6 +355,27 @@ test("agent guard-rail slogans flagged", () => {
   assert.ok(b.findings.some((f) => f.ruleId === "strawman-knockdown"));
   const clean = analyze("The parser rejects invalid timestamps and exits with code 1.");
   assert.strictEqual(clean.findings.length, 0);
+});
+
+test("opt-in no-em-dash stays quiet by default and flags every em dash when enabled", () => {
+  const text = "The plan — shipped Friday — works fine.";
+  assert.ok(!analyze(text).findings.some((f) => f.ruleId === "no-em-dash"));
+  const strict = analyze(text, { rules: { "no-em-dash": "error" } });
+  const hits = strict.findings.filter((f) => f.ruleId === "no-em-dash");
+  assert.strictEqual(hits.length, 2);
+  assert.strictEqual(hits[0].severity, "major");
+});
+
+test("pitch-deck buzzwords and praise-sandwich phrases are flagged", () => {
+  const text = "Cutting to the chase, this bespoke purpose-built turnkey tool is a genuinely impressive win-win with elevated design.";
+  const ids = new Set(ruleIds(text));
+  assert.ok(ids.has("throat-clearing"));
+  assert.ok(ids.has("puffery"));
+  assert.ok(ids.has("ai-vocabulary"));
+  const vocab = analyze(text).findings.filter((f) => f.ruleId === "ai-vocabulary").map((f) => f.message);
+  for (const word of ["bespoke", "purpose-built", "turnkey", "elevated"]) {
+    assert.ok(vocab.some((m) => m.toLowerCase().includes(word)), `missing ${word}`);
+  }
 });
 
 test("the store description states the engine's rule count", () => {

@@ -28,21 +28,29 @@ Chrome Web Store packaging and release steps are in
 
 ## Repository tooling
 
-The source tree includes a CLI for testing the shared rules against repository
-content:
+The repository ships a zero-dependency CLI and engine for checking content
+against the same rules as the Chrome extension. Install it in another project
+as a pinned GitHub devDependency:
+
+```bash
+pnpm add -D github:ferdousbhai/slop-detector#v1.4.0
+npx slop-detector
+```
+
+Or run it directly from a local checkout:
 
 ```bash
 npm ci
 node bin/slop-detector.js .
 ```
 
-The linter checks Git-tracked and non-ignored files. Ignore patterns are
-relative to the directory of the `.slopdetector.json` that sets them, and a
-pattern that names a directory covers everything in it. `*.md` matches in that
-directory only; `**/*.md` matches at any depth. It extracts prose from
-documents, comments, strings, HTML attributes, and visible template text. It
-skips dependencies, generated output, lockfiles, binaries, symlinks, and files
-larger than 1 MB.
+The linter checks Git-tracked and non-ignored files. `include` and `ignore`
+patterns are relative to the directory of the `.slopdetector.json` that sets
+them, and a pattern that names a directory covers everything in it. `*.md`
+matches in that directory only; `**/*.md` matches at any depth. It extracts
+prose from documents, comments, strings, HTML attributes, and visible template
+text. It skips dependencies, agent config directories, generated output,
+lockfiles, binaries, symlinks, and files larger than 1 MB.
 
 Major findings are errors. Minor findings are warnings. Errors return exit code
 1, which makes the command suitable for CI.
@@ -73,17 +81,20 @@ Create `.slopdetector.json` in a repository, or
 
 ```json
 {
+  "include": ["content/**", "src/routes/**"],
   "ignore": ["docs/quoted-material/**", "test/fixtures/**"],
   "rules": {
     "ai-vocabulary": "off",
-    "em-dash-density": "error"
+    "no-em-dash": "error"
   }
 }
 ```
 
 Rule levels are `"off"`, `"warn"`, or `"error"`. Repository settings override
-user settings. Use `--config path/to/config.json` to select a file explicitly.
-An unknown rule name is a configuration error.
+user settings. When `include` is set, root scans (`slop-detector` or
+`slop-detector .`) lint only matching paths, while explicit file or directory
+arguments still lint the paths you name. Use `--config path/to/config.json` to
+select a file explicitly. An unknown rule name is a configuration error.
 
 [`docs/rules.md`](docs/rules.md) lists every rule with its default level and an
 example.

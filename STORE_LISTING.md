@@ -23,7 +23,7 @@ Upload the ZIP attached to the GitHub Release; see [`docs/releasing.md`](docs/re
 Paste the text between the markers as is. A test keeps its rule count in step with the engine.
 
 <!-- description:start -->
-Lints prose for common patterns of AI-generated writing: chatbot phrases ("I hope this message finds you well"), puffery ("marks a pivotal moment"), vague attribution ("experts believe"), binary contrasts ("It's not just X, it's Y"), em-dash density, uniform sentence rhythm, emoji bullets, and more, across 30 rules.
+Lints prose for common patterns of AI-generated writing: chatbot phrases ("I hope this message finds you well"), puffery ("marks a pivotal moment"), vague attribution ("experts believe"), binary contrasts ("It's not just X, it's Y"), em-dash density, uniform sentence rhythm, emoji bullets, and more, across 31 rules.
 
 - Underlines findings on any page you read: red for major patterns, amber for minor ones. Hover an underline to see the rule and why it fired.
 - The toolbar badge counts the findings on the current page.

@@ -542,3 +542,59 @@ test("agent mode ignores slop examples inside fenced code", () => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(JSON.parse(result.stdout).ok, true);
 });
+
+test("opt-in no-em-dash is off by default and enforced when enabled in config", () => {
+  const directory = tempDir();
+  fs.writeFileSync(path.join(directory, "post.md"), "The release — built yesterday — works.\n");
+  const defaultRun = spawnSync(process.execPath, [cli, "--format=json"], { cwd: directory, encoding: "utf8" });
+  assert.equal(defaultRun.status, 0);
+  assert.equal(JSON.parse(defaultRun.stdout).summary.errors, 0);
+
+  fs.writeFileSync(path.join(directory, ".slopdetector.json"), JSON.stringify({ rules: { "no-em-dash": "error" } }));
+  const strictRun = spawnSync(process.execPath, [cli, "--format=json"], { cwd: directory, encoding: "utf8" });
+  assert.equal(strictRun.status, 1);
+  const parsed = JSON.parse(strictRun.stdout);
+  assert.equal(parsed.summary.errors, 2);
+  assert.ok(parsed.diagnostics.every((d) => d.ruleId === "no-em-dash"));
+});
+
+test("config include globs scope root scans while explicit file or directory targets still lint", () => {
+  const directory = tempDir();
+  fs.mkdirSync(path.join(directory, "content"), { recursive: true });
+  fs.mkdirSync(path.join(directory, "internal"), { recursive: true });
+  fs.mkdirSync(path.join(directory, ".claude", "skills"), { recursive: true });
+  fs.writeFileSync(path.join(directory, "content", "post.md"), "Plain copy.\n");
+  fs.writeFileSync(path.join(directory, "internal", "notes.md"), "Great question! Internal note.\n");
+  fs.writeFileSync(path.join(directory, ".claude", "skills", "skill.md"), "Great question! Skill file.\n");
+  fs.writeFileSync(path.join(directory, ".slopdetector.json"), JSON.stringify({ include: ["content/**"] }));
+
+  const defaultRun = spawnSync(process.execPath, [cli, "--format=json"], { cwd: directory, encoding: "utf8" });
+  assert.equal(defaultRun.status, 0);
+  assert.equal(JSON.parse(defaultRun.stdout).filesChecked, 1);
+
+  const dotRun = spawnSync(process.execPath, [cli, ".", "--format=json"], { cwd: directory, encoding: "utf8" });
+  assert.equal(dotRun.status, 0);
+  assert.equal(JSON.parse(dotRun.stdout).filesChecked, 1);
+
+  const explicitFile = spawnSync(process.execPath, [cli, "internal/notes.md", "--format=json"], { cwd: directory, encoding: "utf8" });
+  assert.equal(explicitFile.status, 1);
+
+  const explicitDir = spawnSync(process.execPath, [cli, "internal", "--format=json"], { cwd: directory, encoding: "utf8" });
+  assert.equal(explicitDir.status, 1);
+});
+
+test("agent directories are ignored by default and invalid include shapes are rejected", () => {
+  const directory = tempDir();
+  fs.mkdirSync(path.join(directory, ".claude"), { recursive: true });
+  fs.mkdirSync(path.join(directory, ".agents"), { recursive: true });
+  fs.writeFileSync(path.join(directory, ".claude", "SKILL.md"), "Great question! Ignored.\n");
+  fs.writeFileSync(path.join(directory, ".agents", "guide.md"), "Great question! Ignored.\n");
+  fs.writeFileSync(path.join(directory, "README.md"), "Plain documentation.\n");
+  const files = collectFiles([directory]).map((file) => path.relative(directory, file));
+  assert.deepEqual(files, ["README.md"]);
+
+  fs.writeFileSync(path.join(directory, ".slopdetector.json"), JSON.stringify({ include: "content/**" }));
+  const bad = spawnSync(process.execPath, [cli], { cwd: directory, encoding: "utf8" });
+  assert.equal(bad.status, 2);
+  assert.match(bad.stderr, /"include" must be an array of strings/);
+});

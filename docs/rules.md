@@ -1,9 +1,10 @@
 # Rules
 
-Every rule has one default level. Major rules are errors and minor rules are
-warnings; `.slopdetector.json` can set any rule to `"off"`, `"warn"`, or
-`"error"`. The engine in `extension/engine.js` holds the patterns, and the test
-suite fails if this table and the engine disagree.
+Every rule has one default level. Major rules default to errors, minor rules
+default to warnings, and opt-in rules default to off; `.slopdetector.json` can
+set any rule to `"off"`, `"warn"`, or `"error"`. The engine in
+`extension/engine.js` holds the patterns, and the test suite fails if this
+table and the engine disagree.
 
 | Rule | Level | Flags | Example |
 |---|---|---|---|
@@ -28,6 +29,7 @@ suite fails if this table and the engine disagree.
 | `ing-explainer` | error | A trailing "-ing" clause that asserts significance | ", highlighting the team's commitment" |
 | `label-first` | warning | A bold label of two to six words, or a counted announcement, ahead of its content | "**Fast startup:** …", "Two things:" |
 | `landscape-cliche` | error | "Navigating the … landscape" | "navigating the evolving landscape" |
+| `no-em-dash` | off | Any em dash (`—`); opt-in for style guides that forbid em dashes | "The plan — shipped Friday — works." |
 | `puffery` | error | Stock claims of importance | "marks a pivotal moment" |
 | `recap-ending` | error | A summary of what the reader just read | "In conclusion", "Ultimately," |
 | `rhetorical-setup` | error | A question or tease the writer answers at once | "The result? Chaos." |

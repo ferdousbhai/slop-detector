@@ -27,6 +27,7 @@
     "ing-explainer": { severity: MAJOR, instruction: "Delete the trailing explanation or state a concrete fact." },
     "label-first": { severity: MINOR, instruction: "Drop the label and start with the content." },
     "landscape-cliche": { severity: MAJOR, instruction: "Replace the cliche with a concrete description." },
+    "no-em-dash": { severity: MAJOR, defaultLevel: "off", instruction: "Remove every em dash and replace it with a comma, colon, parentheses, or a separate sentence." },
     "puffery": { severity: MAJOR, instruction: "State the fact without hype." },
     "recap-ending": { severity: MAJOR, instruction: "Remove the unnecessary recap." },
     "rhetorical-setup": { severity: MAJOR, instruction: "State the point directly." },
@@ -168,6 +169,8 @@
     { id: "puffery", p: /\bdespite (?:these |the |its )?challenges[^.!?\n]{0,60}(?:continues? to thrive|remains?)\b/i, why: "Formulaic “despite challenges” framing." },
     { id: "puffery", p: /\bunlock (?:the|your) (?:full )?potential\b/i, why: "Stock AI hype." },
     { id: "puffery", p: /\bthe future looks bright\b/i, why: "Generic conclusion." },
+    { id: "puffery", p: /\bgenuinely impressive\b/i, why: "Praise-sandwich filler." },
+    { id: "puffery", p: /\bwin-win\b/i, why: "Pitch-deck filler." },
 
     { id: "vague-attribution", p: /\bexperts (?:believe|agree|say|suggest)\b/i, why: "Weasel attribution — name the source." },
     { id: "vague-attribution", p: /\bindustry reports? suggests?\b/i, why: "Weasel attribution." },
@@ -211,6 +214,7 @@
     { id: "throat-clearing", p: /\bi (?:will not|won'?t) pretend\b/i, why: "Announced sincerity." },
     { id: "throat-clearing", p: /\blet'?s be (?:honest|real|clear)\b/i, why: "Announced sincerity." },
     { id: "throat-clearing", p: /\bhere'?s where it gets\b/i, why: "Staged reveal." },
+    { id: "throat-clearing", p: /\bcutting to the chase\b/i, why: "Meta-framing opener." },
     { id: "rhetorical-setup", at: "sentence", p: /(?:and |but |so )?the (?:result|catch|problem|solution|answer|kicker|twist|best part|worst part|upshot|takeaway|reason|difference|secret|trick|outcome|bottom line|verdict|lesson)\?\s/i, why: "Self-answered question \u2014 state the answer." },
     { id: "filler-phrase", p: /\bat this point in time\b/i, why: "\u2192 \u201Cnow\u201D." },
     { id: "filler-phrase", p: /\bin the event that\b/i, why: "\u2192 \u201Cif\u201D." },
@@ -268,7 +272,7 @@
       ["seamless(?:ly)?", "Marketing filler."], ["transformative", "Hype word."], ["paradigm shift", "Hype phrase."],
       ["realm of", "AI vocabulary."], ["beacon", "AI vocabulary."], ["multifaceted", "AI vocabulary."],
       ["meticulous(?:ly)?", "AI vocabulary."], ["intricate", "AI vocabulary."], ["paramount", "AI vocabulary."],
-      ["elevat(?:e|es|ing)", "Marketing filler."], ["embark(?:s|ing|ed)?", "AI vocabulary."],
+      ["elevat(?:e|es|ing|ed)", "Marketing filler."], ["embark(?:s|ing|ed)?", "AI vocabulary."],
       ["supercharge(?:s|d)?", "Hype word."], ["harness(?:es|ing|ed)? (?:the|its|their|your|our)", "AI metaphor verb."],
       ["ever-evolving", "AI vocabulary."], ["crucial(?:ly)?", "AI vocabulary."], ["enduring", "AI vocabulary."],
       ["enhanc(?:e|es|ing|ed)", "AI vocabulary."], ["garner(?:s|ed|ing)?", "AI vocabulary."],
@@ -278,6 +282,9 @@
       ["stunning", "Promotional word."], ["must-visit", "Promotional word."],
       ["dive (?:deep(?:er)? )?into", "AI-favored verb."],
       ["genuinely", "Intensifier as self-grade."], ["myriad", "AI vocabulary."], ["plethora", "AI vocabulary."],
+      ["bespoke", "Marketing filler."], ["purpose-built", "Marketing filler."], ["turnkey", "Marketing filler."],
+      ["high-conviction", "Pitch-deck jargon."], ["capital-efficient", "Pitch-deck jargon."],
+      ["skin in the game", "Pitch-deck cliche."],
     ].map(([wordPattern, explanation]) => ({
       id: "ai-vocabulary",
       p: new RegExp("\\b" + wordPattern + "\\b", "i"),
@@ -467,6 +474,17 @@
       },
     },
     {
+      id: "no-em-dash",
+      run(text) {
+        return findAll(text, /\u2014/g, (m) => ({
+          start: m.index,
+          end: m.index + m[0].length,
+          ruleId: "no-em-dash",
+          message: "Em dash \u2014 split the sentence or use a comma, colon, or parentheses.",
+        }));
+      },
+    },
+    {
       id: "em-dash-density",
       run(text) {
         const w = words(text).length;
@@ -568,8 +586,16 @@
         return "/".repeat(address.length) + url.slice(address.length);
       });
     const collected = [];
+    const optInEnabled = (ruleId) => {
+      if (options.includeOptIn === true) return true;
+      const configured = options.rules?.[ruleId];
+      return configured !== undefined && configured !== 0 && configured !== "off";
+    };
     /* Rules match against the masked text; messages quote the original, so a URL never shows as slashes. */
-    for (const rule of rules) collected.push(...rule.run(text, { ...options, source }));
+    for (const rule of rules) {
+      if (RULES[rule.id]?.defaultLevel === "off" && !optInEnabled(rule.id)) continue;
+      collected.push(...rule.run(text, { ...options, source }));
+    }
     for (const finding of collected) Object.assign(finding, RULES[finding.ruleId]);
     collected.sort((a, b) => a.start - b.start || b.end - a.end);
     const findings = dropNested(collected);

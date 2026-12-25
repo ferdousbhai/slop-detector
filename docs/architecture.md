@@ -1,8 +1,8 @@
 # Architecture
 
 Slop Detector has one rule engine, one Chrome distribution, and no runtime
-dependencies. Node tooling exists for development and repository-level checks
-but is not published as a package.
+dependencies. Repositories can also install the CLI and engine directly from
+GitHub as a pinned devDependency.
 
 ## Module boundaries
 
@@ -79,5 +79,6 @@ repository tooling gains its own distribution lifecycle.
 
 ## Public surface
 
-The supported public surface is the Chrome extension. The CLI and Node modules
-are source-tree development tools rather than versioned package interfaces.
+The supported public surface is the Chrome extension, alongside the pinned
+GitHub CLI (`bin/slop-detector.js`) and engine export (`extension/engine.js`)
+for repository checks.

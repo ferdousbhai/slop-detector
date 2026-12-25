@@ -156,9 +156,22 @@ function runAgent(options, config) {
 
 function runCheck(options, config) {
   const inputs = options.paths.length > 0 ? options.paths : ["."];
+  let useConfigInclude = options.paths.length === 0;
+  if (!useConfigInclude && config.include.length > 0) {
+    try {
+      const configRoot = fs.realpathSync(config.root);
+      useConfigInclude = options.paths.every((input) => fs.realpathSync(path.resolve(input)) === configRoot);
+    } catch {
+      useConfigInclude = false;
+    }
+  }
   let files;
   try {
-    files = collectFiles(inputs, { ignore: config.ignore, root: config.root });
+    files = collectFiles(inputs, {
+      ignore: config.ignore,
+      include: useConfigInclude ? config.include : [],
+      root: config.root,
+    });
   } catch (error) {
     fail(error.message);
   }
