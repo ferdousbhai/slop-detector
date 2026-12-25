@@ -277,7 +277,7 @@
       ["ever-evolving", "AI vocabulary."], ["crucial(?:ly)?", "AI vocabulary."], ["enduring", "AI vocabulary."],
       ["enhanc(?:e|es|ing|ed)", "AI vocabulary."], ["garner(?:s|ed|ing)?", "AI vocabulary."],
       ["interplay", "AI vocabulary."], ["pivotal", "AI vocabulary."], ["showcas(?:e|es|ing|ed)", "AI vocabulary."],
-      ["testament", "AI vocabulary."], ["underscor(?:e|es|ing|ed)", "AI vocabulary."],
+      ["testament", "AI vocabulary."], ["(?:underscor(?:ing|ed)|underscores? (?:the|its|their|our|his|her|this|that|a|an|how|why))", "AI vocabulary."],
       ["nestled", "Promotional word."], ["breathtaking", "Promotional word."], ["renowned", "Promotional word."],
       ["stunning", "Promotional word."], ["must-visit", "Promotional word."],
       ["dive (?:deep(?:er)? )?into", "AI-favored verb."],
@@ -451,7 +451,7 @@
         const isLabel = (label) => /^[A-Z]/.test(label) && words(label).length >= 2 && words(label).length <= 6 && !CONVENTIONAL.test(label);
 
         const out = [];
-        for (const m of text.matchAll(/^[ \t]*(?:(?:[-*+\u2022]|\d+[.)])[ \t]+)?(\*\*|__)([A-Za-z][A-Za-z '\u2019\/&-]{1,44}?)(?:[:.]\1|\1[ \t]*[:\u2014\u2013])[ \t]+\S/gm)) {
+        for (const m of text.matchAll(/^[ \t]*(\*\*|__)([A-Za-z][A-Za-z '\u2019\/&-]{1,44}?)(?:[:.]\1|\1[ \t]*[:\u2014\u2013])[ \t]+\S/gm)) {
           if (!isLabel(m[2])) continue;
           const start = m.index + m[0].indexOf(m[1]);
           out.push(make(start, m.index + m[0].length - 1));

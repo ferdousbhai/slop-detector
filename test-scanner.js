@@ -245,9 +245,9 @@ test("short headings are checked for coy wording", async () => {
   assert.deepStrictEqual(highlightedTexts(w), [`What "exhausted" means`]);
 });
 
-test("a bold label that opens a block is marked", async () => {
+test("a bold label that opens a paragraph is marked, while list items stay clean", async () => {
   const body = "the page renders before the fonts arrive and nothing shifts once they finally do load";
-  const { w } = boot(`<p><strong>Fast startup:</strong> ${body}</p><p>${body} with <strong>Fast startup:</strong> late</p>`);
+  const { w } = boot(`<p><strong>Fast startup:</strong> ${body}</p><ul><li><strong>Fast startup:</strong> ${body}</li></ul><p>${body} with <strong>Fast startup:</strong> late</p>`);
   await tick();
   assert.deepStrictEqual(highlightedTexts(w), ["Fast startup:"]);
 });

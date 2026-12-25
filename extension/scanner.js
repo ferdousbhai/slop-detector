@@ -150,8 +150,10 @@
     return blocks;
   }
 
-  /* Flattened text loses markup, so the label rule needs to be told where a leading bold run ends. */
+  /* Flattened text loses markup, so the label rule needs to be told where a leading bold run ends.
+     List items (<li>) use bold lead-ins as a normal scannable glossary format, matching Markdown lists. */
   function boldLeadLength(block, offsets) {
+    if (block.tagName === "LI") return 0;
     let end = 0;
     for (const { node, end: nodeEnd } of offsets) {
       if (!node.nodeValue.trim()) {

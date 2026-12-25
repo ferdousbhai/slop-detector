@@ -27,7 +27,7 @@ table and the engine disagree.
 | `hedging-ratio` | warning | Two or more hedges at 3 or more per 100 words, in 20 words or more | "perhaps", "arguably", "typically" |
 | `inflated-verb` | warning | A grand verb where "is" or "has" would do | "serves as", "boasts" |
 | `ing-explainer` | error | A trailing "-ing" clause that asserts significance | ", highlighting the team's commitment" |
-| `label-first` | warning | A bold label of two to six words, or a counted announcement, ahead of its content | "**Fast startup:** …", "Two things:" |
+| `label-first` | warning | A bold label of two to six words opening a paragraph, or a counted announcement, ahead of its content | "**Fast startup:** …", "Two things:" |
 | `landscape-cliche` | error | "Navigating the … landscape" | "navigating the evolving landscape" |
 | `no-em-dash` | off | Any em dash (`—`); opt-in for style guides that forbid em dashes | "The plan — shipped Friday — works." |
 | `puffery` | error | Stock claims of importance | "marks a pivotal moment" |

@@ -119,7 +119,7 @@ test("structural tics are each caught by their own rule", () => {
     ["strawman-knockdown", "\"It thinks twice as long\" is the obvious reading, and it is wrong."],
     ["fragment-cadence", "Six legs. One GPU, one server build, one sampler, one question set."],
     ["dressed-metaphor", "That is information loss wearing the costume of a style fix."],
-    ["label-first", "- **User Experience:** the page loads before the fonts do."],
+    ["label-first", "**User Experience:** the page loads before the fonts do."],
   ];
   for (const [want, text] of cases) {
     assert.ok(ruleIds(text).includes(want), `${want} missed: ${text}`);
@@ -134,6 +134,9 @@ test("plain statements of the same shapes stay clean", () => {
     "She says so. He hides it.",
     "Release 1.2.3. fixes the crash, and 3.5 seconds is the new timeout.",
     "- **Theme:** the name of the active color scheme.",
+    "- **User Experience:** the page loads before the fonts do.",
+    "1. **Fast startup:** the page loads before the fonts do.",
+    "Letters, digits, dot, dash, or underscore are allowed in slugs; replace underscores with hyphens.",
     "**Note:** restart the service after editing the file.",
     "Fixed a bug in the parser. Fixed a bug in the lexer. Fixed a bug in the printer.",
   ];
@@ -377,6 +380,8 @@ test("pitch-deck buzzwords and praise-sandwich phrases are flagged", () => {
     assert.ok(vocab.some((m) => m.toLowerCase().includes(word)), `missing ${word}`);
   }
   assert.deepStrictEqual(ruleIds("Vitamin B12 helps prevent elevated homocysteine levels."), []);
+  assert.ok(ruleIds("This result underscores the gap between offline and live evals.").includes("ai-vocabulary"));
+  assert.ok(ruleIds("The launch is underscoring a change in pricing.").includes("ai-vocabulary"));
 });
 
 test("the store description states the engine's rule count", () => {
