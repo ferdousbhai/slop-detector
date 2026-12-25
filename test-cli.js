@@ -598,3 +598,19 @@ test("agent directories are ignored by default and invalid include shapes are re
   assert.equal(bad.status, 2);
   assert.match(bad.stderr, /"include" must be an array of strings/);
 });
+
+test("JSX class names and JS template interpolations are not treated as prose", () => {
+  const tsx = [
+    'const key = `beacon:${clientKey(request)}`;',
+    'const box = <div className="bg-robust text-seamless border-beacon" title="Great question here">Plain label</div>;',
+    'const msg = `Hello ${user.robustName}, let us delve into this.`;',
+  ].join("\n");
+  const diagnostics = lintText(tsx, { filename: "View.tsx", segments: segmentsForFile("View.tsx", tsx) });
+  assert.deepStrictEqual(
+    diagnostics.map((d) => [d.ruleId, d.line, d.column, d.text]),
+    [
+      ["chatbot-phrase", 2, tsx.split("\n")[1].indexOf("Great question") + 1, "Great question"],
+      ["ai-vocabulary", 3, tsx.split("\n")[2].indexOf("delve") + 1, "delve"],
+    ],
+  );
+});

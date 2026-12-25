@@ -367,15 +367,16 @@ test("opt-in no-em-dash stays quiet by default and flags every em dash when enab
 });
 
 test("pitch-deck buzzwords and praise-sandwich phrases are flagged", () => {
-  const text = "Cutting to the chase, this bespoke purpose-built turnkey tool is a genuinely impressive win-win with elevated design.";
+  const text = "Cutting to the chase, this bespoke purpose-built turnkey tool is a genuinely impressive win-win, elevating your workflow.";
   const ids = new Set(ruleIds(text));
   assert.ok(ids.has("throat-clearing"));
   assert.ok(ids.has("puffery"));
   assert.ok(ids.has("ai-vocabulary"));
   const vocab = analyze(text).findings.filter((f) => f.ruleId === "ai-vocabulary").map((f) => f.message);
-  for (const word of ["bespoke", "purpose-built", "turnkey", "elevated"]) {
+  for (const word of ["bespoke", "purpose-built", "turnkey", "elevating"]) {
     assert.ok(vocab.some((m) => m.toLowerCase().includes(word)), `missing ${word}`);
   }
+  assert.deepStrictEqual(ruleIds("Vitamin B12 helps prevent elevated homocysteine levels."), []);
 });
 
 test("the store description states the engine's rule count", () => {

@@ -272,7 +272,7 @@
       ["seamless(?:ly)?", "Marketing filler."], ["transformative", "Hype word."], ["paradigm shift", "Hype phrase."],
       ["realm of", "AI vocabulary."], ["beacon", "AI vocabulary."], ["multifaceted", "AI vocabulary."],
       ["meticulous(?:ly)?", "AI vocabulary."], ["intricate", "AI vocabulary."], ["paramount", "AI vocabulary."],
-      ["elevat(?:e|es|ing|ed)", "Marketing filler."], ["embark(?:s|ing|ed)?", "AI vocabulary."],
+      ["elevat(?:e|es|ing)", "Marketing filler."], ["embark(?:s|ing|ed)?", "AI vocabulary."],
       ["supercharge(?:s|d)?", "Hype word."], ["harness(?:es|ing|ed)? (?:the|its|their|your|our)", "AI metaphor verb."],
       ["ever-evolving", "AI vocabulary."], ["crucial(?:ly)?", "AI vocabulary."], ["enduring", "AI vocabulary."],
       ["enhanc(?:e|es|ing|ed)", "AI vocabulary."], ["garner(?:s|ed|ing)?", "AI vocabulary."],

@@ -33,7 +33,7 @@ against the same rules as the Chrome extension. Install it in another project
 as a pinned GitHub devDependency:
 
 ```bash
-pnpm add -D github:ferdousbhai/slop-detector#v1.4.0
+pnpm add -D github:ferdousbhai/slop-detector#v1.4.1
 npx slop-detector
 ```
 
